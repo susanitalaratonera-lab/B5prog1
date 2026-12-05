@@ -1,38 +1,13 @@
-"""
-calculadora.py
-==============
-Módulo PRINCIPAL (de propósito específico): una calculadora de matrices
-con menú que usa el módulo de propósito general 'matrices.py'.
-
-Cómo se cumplen los requisitos del enunciado:
-  1. Colección de matrices en memoria -> un DICCIONARIO (tema 7) en el que
-     la clave es el nombre que el usuario le da a la matriz ('A', 'B'...)
-     y el valor es el objeto Matriz. Puede crecer todo lo que se quiera.
-  2. Guardar en disco -> SERIALIZACIÓN con pickle (tema 8). Se guarda el
-     diccionario ENTERO de una sola vez con dump(), y sólo cuando el
-     usuario lo pide: así se accede al disco lo mínimo posible.
-  3. Línea de comandos -> argv (tema 8). Si se ejecuta
-         python calculadora.py misdatos.dat
-     se cargan con load() las matrices guardadas en ese archivo.
-
-Para ejecutarlo:  python calculadora.py   (o con un archivo, como arriba)
-"""
+"""Calculadora de matrices. Uso: python calculadora.py [archivo]"""
 
 from sys import argv
 from os import path
 from pickle import dump, load
 
-# Importamos nuestro módulo propio (tema 6, "Módulos")
 from matrices import leer_matriz, identidad, aleatoria, diagonal
 
 
-# ======================================================================
-# Funciones para pedir datos al usuario
-# ======================================================================
-
 def pedir_entero(mensaje, minimo, maximo):
-    """Pide un entero entre minimo y maximo, repitiendo hasta que sea
-    válido."""
     numero = int(input(mensaje))
     while numero < minimo or numero > maximo:
         print('Valor incorrecto, debe estar entre', minimo, 'y', maximo)
@@ -41,7 +16,6 @@ def pedir_entero(mensaje, minimo, maximo):
 
 
 def elegir_matriz(matrices, mensaje='¿Qué matriz? '):
-    """Muestra los nombres de las matrices guardadas y pide uno válido."""
     print('Matrices disponibles:', ', '.join(matrices.keys()))
     nombre = input(mensaje)
     while nombre not in matrices:
@@ -51,9 +25,7 @@ def elegir_matriz(matrices, mensaje='¿Qué matriz? '):
 
 
 def guardar_resultado(matrices, resultado):
-    """Muestra el resultado de una operación y lo guarda en la colección
-    con el nombre que diga el usuario. Si el resultado es None, es que la
-    operación no se podía hacer."""
+    # Las operaciones devuelven None cuando no se pueden hacer
     if resultado is None:
         print('No se puede realizar esa operación con esas matrices.')
     else:
@@ -64,9 +36,7 @@ def guardar_resultado(matrices, resultado):
             matrices[nombre] = resultado
 
 
-# ======================================================================
-# Una función para cada opción del menú (diseño descendente, tema 6)
-# ======================================================================
+# Una función por cada opción del menú
 
 def opcion_leer(matrices):
     guardar_resultado(matrices, leer_matriz())
@@ -86,7 +56,6 @@ def opcion_aleatoria(matrices):
 
 
 def opcion_diagonal(matrices):
-    # El vector se escribe en una línea separado por espacios: 1 2 3
     texto = input('Elementos del vector separados por espacios: ')
     vector = []
     for trozo in texto.split():
@@ -99,9 +68,9 @@ def opcion_diagonal(matrices):
 
 def opcion_mostrar(matrices):
     for nombre in matrices:
-        print('Matriz', nombre, '({0}x{1}):'.format(matrices[nombre].filas,
-                                                    matrices[nombre].columnas))
-        matrices[nombre].mostrar()
+        m = matrices[nombre]
+        print('Matriz ' + nombre + ' (' + str(m.filas) + 'x' + str(m.columnas) + '):')
+        m.mostrar()
 
 
 def opcion_redimensionar(matrices):
@@ -139,15 +108,15 @@ def opcion_elemental(matrices):
     print('3) Sumar a una fila/columna otra multiplicada por un número')
     tipo = pedir_entero('Tipo de operación: ', 1, 3)
     sobre = input('¿Filas (f) o columnas (c)? ')
-    # Según la elección, el máximo índice es el nº de filas o de columnas
     if sobre == 'c':
         maximo = m.columnas
     else:
         maximo = m.filas
-    # El usuario cuenta desde 1 y el módulo desde 0: por eso restamos 1
-    i = pedir_entero('Índice (1-{0}): '.format(maximo), 1, maximo) - 1
+    rango = ' (1-' + str(maximo) + '): '
+    # El usuario cuenta desde 1 y las listas desde 0, por eso se resta 1
+    i = pedir_entero('Índice' + rango, 1, maximo) - 1
     if tipo == 1:
-        j = pedir_entero('Otro índice (1-{0}): '.format(maximo), 1, maximo) - 1
+        j = pedir_entero('Otro índice' + rango, 1, maximo) - 1
         if sobre == 'c':
             resultado = m.intercambiar_columnas(i, j)
         else:
@@ -159,8 +128,7 @@ def opcion_elemental(matrices):
         else:
             resultado = m.multiplicar_fila(i, k)
     else:
-        j = pedir_entero('Índice de la que se suma (1-{0}): '.format(maximo),
-                         1, maximo) - 1
+        j = pedir_entero('Índice de la que se suma' + rango, 1, maximo) - 1
         k = float(input('Número por el que se multiplica: '))
         if sobre == 'c':
             resultado = m.sumar_columna(i, j, k)
@@ -197,19 +165,19 @@ def opcion_desplazar(matrices):
 def opcion_suma(matrices):
     a = elegir_matriz(matrices, 'Primera matriz: ')
     b = elegir_matriz(matrices, 'Segunda matriz: ')
-    guardar_resultado(matrices, a + b)       # llama a __add__
+    guardar_resultado(matrices, a + b)
 
 
 def opcion_resta(matrices):
     a = elegir_matriz(matrices, 'Primera matriz: ')
     b = elegir_matriz(matrices, 'Segunda matriz: ')
-    guardar_resultado(matrices, a - b)       # llama a __sub__
+    guardar_resultado(matrices, a - b)
 
 
 def opcion_producto(matrices):
     a = elegir_matriz(matrices, 'Primera matriz: ')
     b = elegir_matriz(matrices, 'Segunda matriz: ')
-    guardar_resultado(matrices, a * b)       # llama a __mul__
+    guardar_resultado(matrices, a * b)
 
 
 def opcion_borrar(matrices):
@@ -221,24 +189,19 @@ def opcion_borrar(matrices):
         print('No existe ninguna matriz con ese nombre')
 
 
-# ======================================================================
-# Serialización (tema 8): guardar y cargar TODA la colección de golpe
-# ======================================================================
+# Se guarda el diccionario entero de una vez para acceder al disco lo mínimo
 
 def guardar_archivo(matrices):
-    """Guarda el diccionario completo en un archivo binario con pickle."""
     nombre = input('Nombre del archivo: ')
-    fichero = open(nombre, 'wb')     # 'wb': escritura en modo binario
+    fichero = open(nombre, 'wb')
     dump(matrices, fichero)
     fichero.close()
     print('Se han guardado', len(matrices), 'matrices en', nombre)
 
 
 def cargar_archivo(nombre):
-    """Devuelve el diccionario guardado en el archivo 'nombre'. Si el
-    archivo no existe, devuelve un diccionario vacío."""
-    if path.exists(nombre):          # comprobamos antes de abrir (tema 8)
-        fichero = open(nombre, 'rb')     # 'rb': lectura en modo binario
+    if path.exists(nombre):
+        fichero = open(nombre, 'rb')
         matrices = load(fichero)
         fichero.close()
         print('Se han cargado', len(matrices), 'matrices de', nombre)
@@ -248,12 +211,7 @@ def cargar_archivo(nombre):
     return matrices
 
 
-# ======================================================================
-# Menú (mismo esquema que "Gestión de menús" del tema 6)
-# ======================================================================
-
 def menu():
-    """Muestra el menú y devuelve la opción elegida (entero de 0 a 19)."""
     print()
     print('========== CALCULADORA DE MATRICES ==========')
     print(' 1) Introducir matriz por teclado')
@@ -278,12 +236,9 @@ def menu():
     return pedir_entero('Opción: ', 0, 18)
 
 
-# ======================================================================
 # Programa principal
-# ======================================================================
 
-# Requisito 3: si nos pasan un archivo por línea de comandos, lo cargamos.
-# argv[0] es el nombre del programa y argv[1] el primer parámetro.
+# Las matrices se guardan en un diccionario: nombre -> Matriz
 if len(argv) > 1:
     matrices = cargar_archivo(argv[1])
 else:
@@ -291,7 +246,7 @@ else:
 
 opcion = menu()
 while opcion != 0:
-    # Las opciones 6 a 16 necesitan alguna matriz ya creada
+    # Las opciones 6 a 16 necesitan que exista alguna matriz
     if 6 <= opcion <= 16 and len(matrices) == 0:
         print('Primero tienes que crear alguna matriz')
     elif opcion == 1:
