@@ -16,10 +16,10 @@ def pedir_entero(mensaje, minimo, maximo):
 
 
 def elegir_matriz(matrices, mensaje='¿Qué matriz? '):
-    print('Matrices disponibles:', end=' ')
+    texto = 'Matrices disponibles:'
     for nombre in matrices:
-        print(nombre, end=' ')
-    print()
+        texto += ' ' + nombre
+    print(texto)
     nombre = input(mensaje)
     while nombre not in matrices:
         print('No existe ninguna matriz con ese nombre')
