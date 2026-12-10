@@ -1,10 +1,13 @@
-"""Módulo de propósito general para operar con matrices."""
+# Módulo de propósito general para operar con matrices de cualquier tamaño.
+# Contiene la clase Matriz y algunas funciones que crean matrices.
 
 from random import randint
 
 
 class Matriz:
 
+    # Crea una matriz de filas x columnas con todos los elementos iguales a
+    # valor (por defecto, una matriz de ceros)
     def __init__(self, filas, columnas, valor=0):
         self.filas = filas
         self.columnas = columnas
@@ -13,6 +16,7 @@ class Matriz:
         for i in range(filas):
             self.datos.append([valor] * columnas)
 
+    # Devuelve la matriz como texto, una fila por línea, para poder hacer print
     def __str__(self):
         cadena = ''
         for fila in self.datos:
@@ -21,9 +25,11 @@ class Matriz:
             cadena += '\n'
         return cadena
 
+    # Muestra la matriz en pantalla
     def mostrar(self):
         print(self)
 
+    # Pide por teclado todos los elementos de la matriz, uno a uno
     def leer(self):
         for i in range(self.filas):
             for j in range(self.columnas):
@@ -34,6 +40,7 @@ class Matriz:
     # nueva, se recorre la original y se coloca cada elemento en su sitio.
     # Así nunca se modifica la matriz original.
 
+    # Devuelve una copia de la matriz que no comparte listas con la original
     def copiar(self):
         nueva = Matriz(self.filas, self.columnas)
         for i in range(self.filas):
@@ -41,6 +48,7 @@ class Matriz:
                 nueva.datos[i][j] = self.datos[i][j]
         return nueva
 
+    # Devuelve la traspuesta: las filas pasan a ser columnas
     def traspuesta(self):
         nueva = Matriz(self.columnas, self.filas)
         for i in range(self.filas):
@@ -48,57 +56,65 @@ class Matriz:
                 nueva.datos[j][i] = self.datos[i][j]
         return nueva
 
+    # Devuelve la matriz volteada de izquierda a derecha: la primera columna
+    # pasa a ser la última
     def voltear_horizontal(self):
-        # La primera columna pasa a ser la última
         nueva = Matriz(self.filas, self.columnas)
         for i in range(self.filas):
             for j in range(self.columnas):
                 nueva.datos[i][self.columnas - 1 - j] = self.datos[i][j]
         return nueva
 
+    # Devuelve la matriz volteada de arriba abajo: la primera fila pasa a
+    # ser la última
     def voltear_vertical(self):
-        # La primera fila pasa a ser la última
         nueva = Matriz(self.filas, self.columnas)
         for i in range(self.filas):
             for j in range(self.columnas):
                 nueva.datos[self.filas - 1 - i][j] = self.datos[i][j]
         return nueva
 
+    # Devuelve la matriz girada 90º a la derecha: la primera fila pasa a ser
+    # la última columna
     def rotar(self):
-        # Gira 90º a la derecha: la primera fila pasa a ser la última columna
         nueva = Matriz(self.columnas, self.filas)
         for i in range(self.filas):
             for j in range(self.columnas):
                 nueva.datos[j][self.filas - 1 - i] = self.datos[i][j]
         return nueva
 
+    # Devuelve la matriz con las filas desplazadas n posiciones hacia abajo
+    # (hacia arriba si n es negativo). Con % las que salen por un lado
+    # entran por el otro
     def desplazar_filas(self, n):
-        # Desplaza n filas hacia abajo. Con % las que salen por abajo
-        # entran por arriba
         nueva = Matriz(self.filas, self.columnas)
         for i in range(self.filas):
             for j in range(self.columnas):
                 nueva.datos[(i + n) % self.filas][j] = self.datos[i][j]
         return nueva
 
+    # Devuelve la matriz con las columnas desplazadas n posiciones hacia la
+    # derecha (hacia la izquierda si n es negativo)
     def desplazar_columnas(self, n):
-        # Desplaza n columnas hacia la derecha
         nueva = Matriz(self.filas, self.columnas)
         for i in range(self.filas):
             for j in range(self.columnas):
                 nueva.datos[i][(j + n) % self.columnas] = self.datos[i][j]
         return nueva
 
+    # Devuelve una matriz de filas x columnas con los elementos que caben de
+    # la original. Si es más grande, los huecos quedan a 0
     def redimensionar(self, filas, columnas):
-        # Se conservan los elementos que caben y el resto queda a 0
         nueva = Matriz(filas, columnas)
         for i in range(min(filas, self.filas)):
             for j in range(min(columnas, self.columnas)):
                 nueva.datos[i][j] = self.datos[i][j]
         return nueva
 
+    # Devuelve una matriz de filas x columnas con los mismos elementos,
+    # colocados en el mismo orden recorriendo por filas.
+    # Devuelve None si el número total de elementos no coincide
     def remodelar(self, filas, columnas):
-        # Mismos elementos, otras dimensiones. None si no coincide el total
         if filas * columnas != self.filas * self.columnas:
             return None
         nueva = Matriz(filas, columnas)
@@ -108,8 +124,9 @@ class Matriz:
                 nueva.datos[k // columnas][k % columnas] = self.datos[i][j]
         return nueva
 
+    # Devuelve True si la matriz es mágica: es cuadrada y sus filas, sus
+    # columnas y sus dos diagonales suman lo mismo
     def es_magica(self):
-        # Filas, columnas y las dos diagonales deben sumar lo mismo
         if self.filas != self.columnas:
             return False
         n = self.filas
@@ -129,8 +146,10 @@ class Matriz:
             antidiagonal += self.datos[i][n - 1 - i]
         return diagonal == objetivo and antidiagonal == objetivo
 
-    # Operaciones elementales. Devuelven None si la operación no es válida
+    # Operaciones elementales. Los índices empiezan en 0 y devuelven None
+    # si la operación no es válida
 
+    # Devuelve la matriz con las filas i y j intercambiadas
     def intercambiar_filas(self, i, j):
         nueva = self.copiar()
         for c in range(self.columnas):
@@ -138,8 +157,9 @@ class Matriz:
             nueva.datos[j][c] = self.datos[i][c]
         return nueva
 
+    # Devuelve la matriz con la fila i multiplicada por k.
+    # None si k es 0, porque no sería una operación elemental
     def multiplicar_fila(self, i, k):
-        # Multiplicar por 0 no es una operación elemental
         if k == 0:
             return None
         nueva = self.copiar()
@@ -147,8 +167,9 @@ class Matriz:
             nueva.datos[i][c] = k * self.datos[i][c]
         return nueva
 
+    # Devuelve la matriz en la que a la fila i se le suma la fila j
+    # multiplicada por k. None si i y j son la misma fila
     def sumar_fila(self, i, j, k):
-        # Fila i = fila i + k * fila j
         if i == j:
             return None
         nueva = self.copiar()
@@ -156,6 +177,7 @@ class Matriz:
             nueva.datos[i][c] = self.datos[i][c] + k * self.datos[j][c]
         return nueva
 
+    # Devuelve la matriz con las columnas i y j intercambiadas
     def intercambiar_columnas(self, i, j):
         nueva = self.copiar()
         for f in range(self.filas):
@@ -163,6 +185,7 @@ class Matriz:
             nueva.datos[f][j] = self.datos[f][i]
         return nueva
 
+    # Devuelve la matriz con la columna i multiplicada por k. None si k es 0
     def multiplicar_columna(self, i, k):
         if k == 0:
             return None
@@ -171,8 +194,9 @@ class Matriz:
             nueva.datos[f][i] = k * self.datos[f][i]
         return nueva
 
+    # Devuelve la matriz en la que a la columna i se le suma la columna j
+    # multiplicada por k. None si i y j son la misma columna
     def sumar_columna(self, i, j, k):
-        # Columna i = columna i + k * columna j
         if i == j:
             return None
         nueva = self.copiar()
@@ -180,9 +204,8 @@ class Matriz:
             nueva.datos[f][i] = self.datos[f][i] + k * self.datos[f][j]
         return nueva
 
-    # Suma (+), resta (-) y producto (*). Devuelven None si las
-    # dimensiones no son compatibles
-
+    # Suma con el operador +. Devuelve None si las matrices no tienen las
+    # mismas dimensiones
     def __add__(self, otra):
         if self.filas != otra.filas or self.columnas != otra.columnas:
             return None
@@ -192,6 +215,8 @@ class Matriz:
                 nueva.datos[i][j] = self.datos[i][j] + otra.datos[i][j]
         return nueva
 
+    # Resta con el operador -. Devuelve None si las matrices no tienen las
+    # mismas dimensiones
     def __sub__(self, otra):
         if self.filas != otra.filas or self.columnas != otra.columnas:
             return None
@@ -201,6 +226,8 @@ class Matriz:
                 nueva.datos[i][j] = self.datos[i][j] - otra.datos[i][j]
         return nueva
 
+    # Producto con el operador *. Devuelve None si las columnas de la
+    # primera no coinciden con las filas de la segunda
     def __mul__(self, otra):
         if self.columnas != otra.filas:
             return None
@@ -214,14 +241,23 @@ class Matriz:
 
 # Funciones que crean matrices nuevas
 
+# Pide por teclado el tamaño y los elementos de una matriz y la devuelve.
+# Las filas y las columnas tienen que ser mayores que 0
 def leer_matriz():
     filas = int(input('¿Filas? '))
+    while filas <= 0:
+        print('Debe ser mayor que 0')
+        filas = int(input('¿Filas? '))
     columnas = int(input('¿Columnas? '))
+    while columnas <= 0:
+        print('Debe ser mayor que 0')
+        columnas = int(input('¿Columnas? '))
     m = Matriz(filas, columnas)
     m.leer()
     return m
 
 
+# Devuelve la matriz identidad de orden n (unos en la diagonal)
 def identidad(n):
     m = Matriz(n, n)
     for i in range(n):
@@ -229,6 +265,8 @@ def identidad(n):
     return m
 
 
+# Devuelve una matriz de filas x columnas con enteros al azar entre minimo
+# y maximo (ambos incluidos)
 def aleatoria(filas, columnas, minimo=0, maximo=9):
     m = Matriz(filas, columnas)
     for i in range(filas):
@@ -237,6 +275,8 @@ def aleatoria(filas, columnas, minimo=0, maximo=9):
     return m
 
 
+# Devuelve una matriz cuadrada con los elementos del vector (una lista) en
+# la diagonal y ceros en el resto
 def diagonal(vector):
     n = len(vector)
     m = Matriz(n, n)

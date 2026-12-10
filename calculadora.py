@@ -1,4 +1,6 @@
-"""Calculadora de matrices. Uso: python calculadora.py [archivo]"""
+# Calculadora de matrices: programa principal con un menú que usa el
+# módulo matrices.py.
+# Uso: python calculadora.py [archivo con matrices guardadas]
 
 from sys import argv
 from os import path
@@ -7,6 +9,7 @@ from pickle import dump, load
 from matrices import leer_matriz, identidad, aleatoria, diagonal
 
 
+# Pide un entero por teclado hasta que esté entre minimo y maximo
 def pedir_entero(mensaje, minimo, maximo):
     numero = int(input(mensaje))
     while numero < minimo or numero > maximo:
@@ -15,6 +18,7 @@ def pedir_entero(mensaje, minimo, maximo):
     return numero
 
 
+# Pide un entero por teclado hasta que sea como mínimo igual a minimo
 def pedir_minimo(mensaje, minimo):
     numero = int(input(mensaje))
     while numero < minimo:
@@ -23,6 +27,8 @@ def pedir_minimo(mensaje, minimo):
     return numero
 
 
+# Muestra los nombres de las matrices guardadas, pide uno que exista y
+# devuelve esa matriz
 def elegir_matriz(matrices, mensaje='¿Qué matriz? '):
     texto = 'Matrices disponibles:'
     for nombre in matrices:
@@ -35,8 +41,10 @@ def elegir_matriz(matrices, mensaje='¿Qué matriz? '):
     return matrices[nombre]
 
 
+# Muestra el resultado de una operación y lo guarda con el nombre que diga
+# el usuario. Si el resultado es None, avisa de que la operación no se pudo
+# hacer
 def guardar_resultado(matrices, resultado):
-    # Las operaciones devuelven None cuando no se pueden hacer
     if resultado is None:
         print('No se puede realizar esa operación con esas matrices.')
     else:
@@ -47,17 +55,21 @@ def guardar_resultado(matrices, resultado):
             matrices[nombre] = resultado
 
 
-# Una función por cada opción del menú
+# Una función por cada opción del menú. Todas reciben el diccionario con
+# las matrices
 
+# Crea una matriz pidiendo sus elementos por teclado
 def opcion_leer(matrices):
     guardar_resultado(matrices, leer_matriz())
 
 
+# Crea una matriz identidad del orden que diga el usuario
 def opcion_identidad(matrices):
     n = pedir_minimo('Orden: ', 1)
     guardar_resultado(matrices, identidad(n))
 
 
+# Crea una matriz aleatoria con el tamaño y los valores que diga el usuario
 def opcion_aleatoria(matrices):
     filas = pedir_minimo('Filas: ', 1)
     columnas = pedir_minimo('Columnas: ', 1)
@@ -66,6 +78,7 @@ def opcion_aleatoria(matrices):
     guardar_resultado(matrices, aleatoria(filas, columnas, minimo, maximo))
 
 
+# Crea una matriz diagonal a partir de un vector escrito en una línea
 def opcion_diagonal(matrices):
     texto = input('Elementos del vector separados por espacios: ')
     vector = []
@@ -77,6 +90,7 @@ def opcion_diagonal(matrices):
         guardar_resultado(matrices, diagonal(vector))
 
 
+# Muestra todas las matrices guardadas con su nombre y su tamaño
 def opcion_mostrar(matrices):
     for nombre in matrices:
         m = matrices[nombre]
@@ -84,6 +98,7 @@ def opcion_mostrar(matrices):
         m.mostrar()
 
 
+# Cambia el tamaño de una matriz
 def opcion_redimensionar(matrices):
     m = elegir_matriz(matrices)
     filas = pedir_minimo('Nuevas filas: ', 1)
@@ -91,6 +106,7 @@ def opcion_redimensionar(matrices):
     guardar_resultado(matrices, m.redimensionar(filas, columnas))
 
 
+# Cambia las dimensiones de una matriz manteniendo sus elementos
 def opcion_remodelar(matrices):
     m = elegir_matriz(matrices)
     print('Tiene', m.filas * m.columnas, 'elementos')
@@ -99,6 +115,7 @@ def opcion_remodelar(matrices):
     guardar_resultado(matrices, m.remodelar(filas, columnas))
 
 
+# Dice si una matriz es mágica
 def opcion_magica(matrices):
     m = elegir_matriz(matrices)
     if m.es_magica():
@@ -107,11 +124,13 @@ def opcion_magica(matrices):
         print('La matriz NO es mágica')
 
 
+# Calcula la traspuesta de una matriz
 def opcion_traspuesta(matrices):
     m = elegir_matriz(matrices)
     guardar_resultado(matrices, m.traspuesta())
 
 
+# Hace una de las tres operaciones elementales sobre filas o columnas
 def opcion_elemental(matrices):
     m = elegir_matriz(matrices)
     print('1) Intercambiar dos filas/columnas')
@@ -148,6 +167,7 @@ def opcion_elemental(matrices):
     guardar_resultado(matrices, resultado)
 
 
+# Voltea una matriz en horizontal o en vertical
 def opcion_voltear(matrices):
     m = elegir_matriz(matrices)
     sentido = input('¿Horizontal (h) o vertical (v)? ')
@@ -157,6 +177,7 @@ def opcion_voltear(matrices):
         guardar_resultado(matrices, m.voltear_horizontal())
 
 
+# Gira una matriz 90º a la derecha de 1 a 3 veces
 def opcion_rotar(matrices):
     m = elegir_matriz(matrices)
     giros = pedir_entero('Giros de 90º a la derecha (1-3): ', 1, 3)
@@ -165,6 +186,7 @@ def opcion_rotar(matrices):
     guardar_resultado(matrices, m)
 
 
+# Desplaza de forma circular las filas o las columnas de una matriz
 def opcion_desplazar(matrices):
     m = elegir_matriz(matrices)
     sobre = input('¿Filas (f) o columnas (c)? ')
@@ -175,24 +197,28 @@ def opcion_desplazar(matrices):
         guardar_resultado(matrices, m.desplazar_filas(n))
 
 
+# Suma dos matrices
 def opcion_suma(matrices):
     a = elegir_matriz(matrices, 'Primera matriz: ')
     b = elegir_matriz(matrices, 'Segunda matriz: ')
     guardar_resultado(matrices, a + b)
 
 
+# Resta dos matrices
 def opcion_resta(matrices):
     a = elegir_matriz(matrices, 'Primera matriz: ')
     b = elegir_matriz(matrices, 'Segunda matriz: ')
     guardar_resultado(matrices, a - b)
 
 
+# Multiplica dos matrices
 def opcion_producto(matrices):
     a = elegir_matriz(matrices, 'Primera matriz: ')
     b = elegir_matriz(matrices, 'Segunda matriz: ')
     guardar_resultado(matrices, a * b)
 
 
+# Borra una matriz de la colección
 def opcion_borrar(matrices):
     nombre = input('Nombre de la matriz a borrar: ')
     if nombre in matrices:
@@ -202,8 +228,8 @@ def opcion_borrar(matrices):
         print('No existe ninguna matriz con ese nombre')
 
 
-# Se guarda el diccionario entero de una vez para acceder al disco lo mínimo
-
+# Guarda todas las matrices en un archivo con pickle. Se guarda el
+# diccionario entero de una vez para acceder al disco lo mínimo
 def guardar_archivo(matrices):
     nombre = input('Nombre del archivo: ')
     fichero = open(nombre, 'wb')
@@ -212,6 +238,8 @@ def guardar_archivo(matrices):
     print('Se han guardado', len(matrices), 'matrices en', nombre)
 
 
+# Carga las matrices guardadas en un archivo y devuelve el diccionario.
+# Si el archivo no existe, devuelve un diccionario vacío
 def cargar_archivo(nombre):
     if path.exists(nombre):
         fichero = open(nombre, 'rb')
@@ -224,6 +252,7 @@ def cargar_archivo(nombre):
     return matrices
 
 
+# Muestra el menú y devuelve la opción elegida
 def menu():
     print()
     print('========== CALCULADORA DE MATRICES ==========')
@@ -251,7 +280,8 @@ def menu():
 
 # Programa principal
 
-# Las matrices se guardan en un diccionario: nombre -> Matriz
+# Las matrices se guardan en un diccionario: nombre -> Matriz.
+# Si se pasa un archivo por línea de comandos (argv[1]), se carga
 if len(argv) > 1:
     matrices = cargar_archivo(argv[1])
 else:
