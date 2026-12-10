@@ -148,8 +148,10 @@ def opcion_voltear(matrices):
 
 def opcion_rotar(matrices):
     m = elegir_matriz(matrices)
-    giros = int(input('Giros de 90º (positivo = horario, negativo = antihorario): '))
-    guardar_resultado(matrices, m.rotar(giros))
+    giros = pedir_entero('Giros de 90º a la derecha (1-3): ', 1, 3)
+    for g in range(giros):
+        m = m.rotar()
+    guardar_resultado(matrices, m)
 
 
 def opcion_desplazar(matrices):
