@@ -15,6 +15,14 @@ def pedir_entero(mensaje, minimo, maximo):
     return numero
 
 
+def pedir_minimo(mensaje, minimo):
+    numero = int(input(mensaje))
+    while numero < minimo:
+        print('Valor incorrecto, debe ser como mínimo', minimo)
+        numero = int(input(mensaje))
+    return numero
+
+
 def elegir_matriz(matrices, mensaje='¿Qué matriz? '):
     texto = 'Matrices disponibles:'
     for nombre in matrices:
@@ -46,15 +54,15 @@ def opcion_leer(matrices):
 
 
 def opcion_identidad(matrices):
-    n = pedir_entero('Orden: ', 1, 100)
+    n = pedir_minimo('Orden: ', 1)
     guardar_resultado(matrices, identidad(n))
 
 
 def opcion_aleatoria(matrices):
-    filas = pedir_entero('Filas: ', 1, 100)
-    columnas = pedir_entero('Columnas: ', 1, 100)
+    filas = pedir_minimo('Filas: ', 1)
+    columnas = pedir_minimo('Columnas: ', 1)
     minimo = int(input('Valor mínimo: '))
-    maximo = pedir_entero('Valor máximo: ', minimo, minimo + 1000000)
+    maximo = pedir_minimo('Valor máximo: ', minimo)
     guardar_resultado(matrices, aleatoria(filas, columnas, minimo, maximo))
 
 
@@ -78,16 +86,16 @@ def opcion_mostrar(matrices):
 
 def opcion_redimensionar(matrices):
     m = elegir_matriz(matrices)
-    filas = pedir_entero('Nuevas filas: ', 1, 100)
-    columnas = pedir_entero('Nuevas columnas: ', 1, 100)
+    filas = pedir_minimo('Nuevas filas: ', 1)
+    columnas = pedir_minimo('Nuevas columnas: ', 1)
     guardar_resultado(matrices, m.redimensionar(filas, columnas))
 
 
 def opcion_remodelar(matrices):
     m = elegir_matriz(matrices)
     print('Tiene', m.filas * m.columnas, 'elementos')
-    filas = pedir_entero('Nuevas filas: ', 1, 10000)
-    columnas = pedir_entero('Nuevas columnas: ', 1, 10000)
+    filas = pedir_minimo('Nuevas filas: ', 1)
+    columnas = pedir_minimo('Nuevas columnas: ', 1)
     guardar_resultado(matrices, m.remodelar(filas, columnas))
 
 
